@@ -92,7 +92,6 @@ Przed kompilacją szkicu zainstaluj w Menedżerze Bibliotek Arduino IDE:
 ---
 
 ## Uwagi bezpieczeństwa
-* Przed wgraniem kodu do publicznego repozytorium upewnij się, że w pliku `.ino` nie pozostawiłeś prywatnych haseł do domowej sieci Wi-Fi.
 * Wszystkie przewody biegnące między sterownikiem, radiem a tunerem FC-20 warto wyposażyć w rdzenie ferrytowe (dławiki przeciwzakłóceniowe), aby wyeliminować wpływ silnego pola w.cz. (RF) na pracę mikrokontrolera i wyświetlacza SPI.
 
 ---
