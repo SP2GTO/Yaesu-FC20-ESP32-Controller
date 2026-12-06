@@ -15,15 +15,14 @@ Yaesu-FC20-ESP32-Controller/
 ├── Firmware/                          # Kod źródłowy dla ESP32 (Arduino IDE)
 │   └── yaesu_fc20_esp32_controller.ino
 ├── Hardware/                          # Pliki źródłowe projektu w KiCad
-│   ├── FC20_Controller.kicad_pro      # Główny plik projektu KiCad
-│   ├── FC20_Controller.kicad_sch      # Schemat ideowy
-│   └── FC20_Controller.kicad_pcb      # Projekt płytki PCB
+│   ├── FC20-control.kicad_pro      # Główny plik projektu KiCad
+│   ├── FC20-control.kicad_sch      # Schemat ideowy
+│   └── FC20-control.kicad_pcb      # Projekt płytki PCB
 ├── Production/                        # Pliki produkcyjne i podglądowe
-│   ├── Gerbers_FC20_Controller.zip    # Gotowe pliki Gerber + Drill do zamówienia PCB
-│   ├── Schematic.pdf                  # Schemat ideowy w formacie PDF
-│   └── BOM.csv                        # Lista elementów (Bill of Materials)
+│   ├── FC20-control.zip    # Gotowe pliki Gerber + Drill do zamówienia PCB
+│   ├── FC20-control.pdf                  # Schemat ideowy w formacie PDF
 └── Images/                            # Zdjęcia urządzenia i rendery 3D z KiCad
-    ├── pcb_3d.png                     # Widok 3D płytki drukowanej
+    ├── FC20-control.png                     # Widok 3D płytki drukowanej
     └── device_photo.jpg               # Zdjęcie zmontowanego sterownika
 ```
 
