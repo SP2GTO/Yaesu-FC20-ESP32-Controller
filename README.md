@@ -19,7 +19,7 @@ Yaesu-FC20-ESP32-Controller/
 │   ├── FC20-control.kicad_sch      # Schemat ideowy
 │   └── FC20-control.kicad_pcb      # Projekt płytki PCB
 ├── Production/                        # Pliki produkcyjne i podglądowe
-│   ├── FC20-control.zip    # Gotowe pliki Gerber + Drill do zamówienia PCB
+│   ├── FC20-control.kicad_pcb.zip    # Gotowe pliki Gerber + Drill do zamówienia PCB
 │   ├── FC20-control.pdf                  # Schemat ideowy w formacie PDF
 └── Images/                            # Zdjęcia urządzenia i rendery 3D z KiCad
     ├── FC20-control.png                     # Widok 3D płytki drukowanej
