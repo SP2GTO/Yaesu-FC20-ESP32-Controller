@@ -23,7 +23,8 @@ Yaesu-FC20-ESP32-Controller/
 │   ├── FC20-control.pdf                  # Schemat ideowy w formacie PDF
 └── Images/                            # Zdjęcia urządzenia i rendery 3D z KiCad
     ├── FC20-control.png                     # Widok 3D płytki drukowanej
-    └── device_photo.jpg               # Zdjęcie zmontowanego sterownika
+    └── FC20-control A.jpg               # Zdjęcie zmontowanego sterownika
+    └── FC20-control B.jpg               # Zdjęcie zmontowanego sterownika
 ```
 
 ---
