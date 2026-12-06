@@ -60,13 +60,14 @@ Projekt płytki drukowanej został wykonany w programie **KiCad** (folder `Hardw
 | 1 | **ESP32 DevKit** | Wersja 30 lub 38 pinów (logika 3.3V) |
 | 2 | **Wyświetlacz TFT 2.0"** | Rozdzielczość 240x320 px, sterownik **ST7789**, interfejs SPI (3.3V) |
 | 3 | **Enkoder obrotowy** | Z przyciskiem w osi (np. moduł KY-040 lub EC11) |
-| 4 | **Konwerter MAX3232** | Konwerter poziomów RS-232 ↔ TTL **3.3V** (do pasywnego podsłuchu CAT) |
+| 4 | **Konwerter RS-TTL** | Konwerter poziomów RS-232 ↔ TTL **3.3V** (do pasywnego podsłuchu CAT) |
 | 5 | **Czujnik DS18B20** | Cyfrowy czujnik temperatury 1-Wire + rezystor podciągający **4.7 kΩ** |
 | 6 | **Dzielnik napięcia 13.8V** | Rezystory **47 kΩ** + **10 kΩ** oraz kondensator filtrujący **100 nF** |
 | 7 | **Dzielnik RX tunera** | Rezystory **1.8 kΩ** + **3.3 kΩ** (konwersja 5V TTL z FC-20 na 3.3V ESP32) |
 | 8 | **Przycisk monostabilny** | Przycisk `TUNE` (zwierany do masy GND) |
 | 9 | **Klucz PTT** | Transoptor (np. PC817) lub tranzystor NPN + rezystor bazowy do kluczowania PTT radia |
 | 10 | **Diody LED** | 1x Zielona (zestrojono) + 1x Czerwona (błąd SWR) + 2x rezystor **220–330 Ω** |
+| 11 | **Konwerter poziomów** | 1x moduł 4-kanałowy konwerter poziomów 3.3V/5V **Logic Level converter** |
 
 ---
 
