@@ -1,98 +1,128 @@
-# Yaesu FC-20 Autonomous Controller (ESP32 + ST7789 + PWA)
+# Yaesu FC-20 Autonomous Controller (ESP32 + ST7789 + PWA + KiCad PCB)
 
 **Autor projektu:** SP2GTO  
-**Platforma:** ESP32 DevKit (30 / 38 pin)  
+**Platforma:** ESP32 DevKit (30/38 pin) + TFT 2" ST7789 (240x320 SPI) + KiCad PCB
 
-Niezależny sterownik do automatycznego tunera antenowego **Yaesu FC-20**, umożliwiający jego autonomiczną pracę bez dedykowanego transceivera Yaesu (np. z dowolnym radiem KF/UKF w trybie ręcznym) lub w pełnej synchronizacji z radiostacją **Yaesu FT-847** poprzez pasywny podsłuch magistrali CAT.
-
----
-
-## Główne funkcje
-
-* **Pasywny podsłuch CAT (Sniffer):** Odczyt częstotliwości i aktualnej emisji bezpośrednio z transmisji pomiędzy radiem FT-847 a komputerem PC bez blokowania portu COM dla programów logujących (WSJT-X, N1MM, Logger32).
-* **Tryb ręczny (Manual):** Automatyczne przełączenie na obsługę enkoderem obrotowym po zaniku ruchu na linii CAT. Wybór kroku przestrajania (**10 kHz / 100 kHz / 1 MHz**) krótkim kliknięciem enkodera oraz zapis ostatniej częstotliwości w nieulotnej pamięci Flash (NVS).
-* **Kolorowy wyświetlacz TFT 2" 240×320 (ST7789):** Czytelny interfejs użytkownika z ekranem powitalnym **SP2GTO**, podglądem częstotliwości, źródła sterowania, statusu ATU/PTT, telemetrii oraz stałym dolnym paskiem adresu IP.
-* **Telemetria na żywo:** Pomiar napięcia zasilania **13.8V DC** (dzielnik rezystorowy + kalibracja ADC) oraz pomiar temperatury wewnątrz obudowy (cyfrowy czujnik **DS18B20**).
-* **Aplikacja mobilna PWA (Progressive Web App):** Wbudowany serwer WWW pozwalający zainstalować panel sterowania jako samodzielną aplikację na ekranie głównym smartfona (Android / iOS). Przycisk strojenia zabezpieczony kodem PIN.
-* **Wbudowany konfigurator Wi-Fi + Tryb terenowy (AP):** Długie przytrzymanie przycisku enkodera (**> 1,5 s**) otwiera na ekranie TFT skaner sieci 2.4 GHz oraz edytor hasła. W przypadku braku domowego routera (praca w terenie / Portable) sterownik automatycznie uruchamia własny punkt dostępowy **`SP2GTO-FC20`** (`http://192.168.4.1`).
+Niezależny sterownik do automatycznego tunera antenowego **Yaesu FC-20**, umożliwiający jego pracę zarówno z radiostacją **Yaesu FT-847** (pasywny podsłuch CAT bez blokowania portu COM w komputerze), jak i z dowolnym innym transceiverem w trybie ręcznym. Projekt zawiera kompletny kod oprogramowania (Firmware) oraz dokumentację projektową płytki drukowanej **KiCad** wraz z plikami produkcyjnymi Gerber.
 
 ---
 
-## Lista podzespołów (BOM)
+## 📁 Struktura repozytorium
 
-1. **Moduł ESP32 DevKit** (30 lub 38 pinów, logika 3.3V)
-2. **Wyświetlacz graficzny TFT 2.0" 240×320** ze sterownikiem **ST7789** (interfejs SPI, zasilanie 3.3V)
-3. **Konwerter poziomów RS-232 ↔ TTL 3.3V** oparty na układzie **MAX3232** (do pasywnego podsłuchu linii TX radia FT-847)
-4. **Enkoder obrotowy z przyciskiem** (np. moduł KY-040)
-5. **Przycisk monostabilny (TUNE)** oraz **2 diody LED** (zielona i czerwona) z rezystorami `220–330 Ω`
-6. **Przekaźnik lub transoptor** do kluczowania linii PTT nadajnika podczas strojenia
-7. **Czujnik temperatury DS18B20** + rezystor podciągający `4.7 kΩ`
-8. **Elementy pasywne do dzielników napięcia:**
-   * Dzielnik sygnału z tunera FC-20 (`5V → 3.3V`): rezystory `1.8 kΩ` oraz `3.3 kΩ`
-   * Dzielnik pomiaru zasilania `13.8V`: rezystory `47 kΩ` oraz `10 kΩ` + kondensator filtrujący `100 nF`
-   * Rezystor zabezpieczający linię TX do tunera: `470 Ω`
+```text
+Yaesu-FC20-ESP32-Controller/
+├── README.md                          # Dokumentacja główna projektu
+├── Firmware/                          # Kod źródłowy dla ESP32 (Arduino IDE)
+│   └── yaesu_fc20_esp32_controller.ino
+├── Hardware/                          # Pliki źródłowe projektu w KiCad
+│   ├── FC20_Controller.kicad_pro      # Główny plik projektu KiCad
+│   ├── FC20_Controller.kicad_sch      # Schemat ideowy
+│   └── FC20_Controller.kicad_pcb      # Projekt płytki PCB
+├── Production/                        # Pliki produkcyjne i podglądowe
+│   ├── Gerbers_FC20_Controller.zip    # Gotowe pliki Gerber + Drill do zamówienia PCB
+│   ├── Schematic.pdf                  # Schemat ideowy w formacie PDF
+│   └── BOM.csv                        # Lista elementów (Bill of Materials)
+└── Images/                            # Zdjęcia urządzenia i rendery 3D z KiCad
+    ├── pcb_3d.png                     # Widok 3D płytki drukowanej
+    └── device_photo.jpg               # Zdjęcie zmontowanego sterownika
+```
 
 ---
 
-## Schemat połączeń pinów (ESP32 DevKit)
+## ✨ Główne funkcje
 
-| Podzespół | Pin modułu | Pin ESP32 | Uwagi / Elementy dodatkowe |
+* **Pasywny podsłuch CAT (Sniffer):** Odczyt aktualnej częstotliwości i trybu pracy (LSB, USB, CW, AM, FM, DIG, PKT) bezpośrednio z transmisji szeregowej między radiem Yaesu FT-847 a komputerem PC, bez ingerencji w komunikację i bez blokowania portu COM.
+* **Tryb ręczny (Manual):** Płynne przestrajanie enkoderem kwadraturowym z przełączanym krokiem (**10 kHz / 100 kHz / 1 MHz**) oraz automatycznym zapisem ostatniej częstotliwości w nieulotnej pamięci Flash (**NVS**).
+* **Automatyczne przywoływanie pamięci ATU:** Przy każdej zmianie pasma sterownik wysyła rozkaz `0xF1` (BCD) do FC-20, ustawiając przekaźniki z zapisanej pamięci tunera bez konieczności załączania nośnej RF.
+* **Kolorowy wyświetlacz TFT 2" 240x320 (ST7789):** Ekran powitalny ze znakiem wywoławczym **SP2GTO**, podgląd częstotliwości, źródła danych, statusu tunera, telemetrii oraz stały dolny pasek z adresem IP sieci.
+* **Telemetria na żywo:** Pomiar napięcia zasilania **13.8V DC** (z sygnalizacją przekroczenia progów) oraz temperatury pracy za pomocą czujnika **DS18B20**.
+* **Aplikacja PWA + Konfigurator Wi-Fi z enkodera:** Zdalne sterowanie z telefonu lub komputera przez przeglądarkę (instalowalna aplikacja PWA na ekran główny). Obsługa trybu domowego (**STA**) oraz automatycznego trybu terenowego (**Access Point: `SP2GTO-FC20`**) z możliwością skanowania sieci i wpisania hasła bezpośrednio za pomocą enkodera.
+
+---
+
+## 🛠️ Część sprzętowa (KiCad PCB)
+
+Projekt płytki drukowanej został wykonany w programie **KiCad** (folder `Hardware/`).
+
+* **Zamówienie PCB:** W folderze `Production/` znajduje się gotowe archiwum `Gerbers_FC20_Controller.zip`, które można bezpośrednio wgrać u dowolnego producenta płytek drukowanych (np. JLCPCB, PCBWay).
+* **Podgląd schematu:** Osoby niekorzystające z KiCad mogą otworzyć plik `Production/Schematic.pdf`.
+* **Zabezpieczenia w.cz. (RF):** Płytka uwzględnia dzielnik napięcia 5V → 3.3V na linii danych tunera, konwerter poziomów RS-232 (`MAX3232`) dla portu CAT oraz filtrację linii pomiarowych i zasilania.
+
+*(Opcjonalnie po wgraniu zdjęć do folderu `Images/` odkomentuj poniższą linię)*:
+<!-- ![Widok 3D płytki PCB](Images/pcb_3d.png) -->
+
+---
+
+## 🔌 Lista podzespołów (BOM)
+
+| Lp. | Podzespół | Opis / Parametry |
+| :--- | :--- | :--- |
+| 1 | **ESP32 DevKit** | Wersja 30 lub 38 pinów (logika 3.3V) |
+| 2 | **Wyświetlacz TFT 2.0"** | Rozdzielczość 240x320 px, sterownik **ST7789**, interfejs SPI (3.3V) |
+| 3 | **Enkoder obrotowy** | Z przyciskiem w osi (np. moduł KY-040 lub EC11) |
+| 4 | **Konwerter MAX3232** | Konwerter poziomów RS-232 ↔ TTL **3.3V** (do pasywnego podsłuchu CAT) |
+| 5 | **Czujnik DS18B20** | Cyfrowy czujnik temperatury 1-Wire + rezystor podciągający **4.7 kΩ** |
+| 6 | **Dzielnik napięcia 13.8V** | Rezystory **47 kΩ** + **10 kΩ** oraz kondensator filtrujący **100 nF** |
+| 7 | **Dzielnik RX tunera** | Rezystory **1.8 kΩ** + **3.3 kΩ** (konwersja 5V TTL z FC-20 na 3.3V ESP32) |
+| 8 | **Przycisk monostabilny** | Przycisk `TUNE` (zwierany do masy GND) |
+| 9 | **Klucz PTT** | Transoptor (np. PC817) lub tranzystor NPN + rezystor bazowy do kluczowania PTT radia |
+| 10 | **Diody LED** | 1x Zielona (zestrojono) + 1x Czerwona (błąd SWR) + 2x rezystor **220–330 Ω** |
+
+---
+
+## 📌 Tabela połączeń (ESP32 DevKit)
+
+| Podzespół / Funkcja | Pin urządzenia | Pin ESP32 | Uwagi montażowe |
 | :--- | :--- | :--- | :--- |
-| **LCD ST7789** | VCC / GND | `3V3` / `GND` | Bezpośrednie zasilanie 3.3V |
-| **LCD ST7789** | SCL (SCK) | `GPIO 18` | Sprzętowy zegar VSPI |
-| **LCD ST7789** | SDA (MOSI) | `GPIO 23` | Sprzętowe dane VSPI |
-| **LCD ST7789** | RES (Reset) | `GPIO 4` | Bezpośrednio |
-| **LCD ST7789** | DC (RS) | `GPIO 2` | Bezpośrednio |
-| **LCD ST7789** | CS | `GPIO 5` | Chip Select |
-| **LCD ST7789** | BLK | `3V3` | Podświetlenie ekranu |
-| **Tuner FC-20** | DATA OUT (TX 5V) | `GPIO 25` (RX1) | **Przez dzielnik 5V → 3.3V** (`1.8 kΩ` szeregowo, `3.3 kΩ` do GND) |
-| **Tuner FC-20** | DATA IN (RX) | `GPIO 26` (TX1) | Przez rezystor zabezpieczający `470 Ω` |
-| **Tuner FC-20** | +13.8V / GND | Zasilacz `13.8V` | Wspólna masa GND z ESP32 |
-| **FT-847 CAT** | TX radia (DB-9 pin 2) | `GPIO 16` (RX2) | **Przez konwerter MAX3232 (3.3V)** – trójnik na kablu PC ↔ Radio |
-| **Enkoder** | CLK (A) | `GPIO 32` | Przerwanie sprzętowe |
-| **Enkoder** | DT (B) | `GPIO 33` | Kierunek obrotu |
-| **Enkoder** | SW (Przycisk) | `GPIO 27` | Krótki klik: zmiana kroku; Długi (>1.5s): menu Wi-Fi |
-| **Sterowanie** | Przycisk TUNE | `GPIO 13` | Zwierany do GND (wyzwala strojenie) |
-| **Sterowanie** | Wyjście PTT | `GPIO 14` | Sterowanie tranzystorem/transoptorem PTT radia |
-| **Sygnalizacja** | LED Zielona | `GPIO 19` | Przez rezystor `220–330 Ω` do GND (Zestrojono OK) |
-| **Sygnalizacja** | LED Czerwona | `GPIO 21` | Przez rezystor `220–330 Ω` do GND (Błąd SWR / Timeout) |
-| **Telemetria** | Pomiar +13.8V | `GPIO 34` (ADC1) | Dzielnik: `47 kΩ` od +13.8V, `10 kΩ` do GND + `100 nF` |
-| **Telemetria** | Czujnik DS18B20 | `GPIO 22` | Rezystor podciągający `4.7 kΩ` do `3V3` |
+| **LCD ST7789** | VCC / GND / BLK | **3V3 / GND** | Zasilanie i podświetlenie 3.3V |
+| **LCD ST7789** | SCL (SCK) | **GPIO 18** | Sprzętowy zegar VSPI |
+| **LCD ST7789** | SDA (MOSI) | **GPIO 23** | Sprzętowe dane VSPI |
+| **LCD ST7789** | RES (Reset) | **GPIO 4** | Bezpośrednio |
+| **LCD ST7789** | DC (RS) | **GPIO 2** | Bezpośrednio |
+| **LCD ST7789** | CS | **GPIO 5** | Bezpośrednio |
+| **Tuner FC-20** | DATA OUT (TX 5V) | **GPIO 25 (RX1)** | **Przez dzielnik 5V → 3.3V (1.8kΩ / 3.3kΩ)** |
+| **Tuner FC-20** | DATA IN (RX) | **GPIO 26 (TX1)** | Przez rezystor zabezpieczający 470 Ω |
+| **FT-847 CAT** | TX radia (Pin 2 DB-9) | **GPIO 16 (RX2)** | Przez konwerter **MAX3232 (3.3V)** – trójnik |
+| **Enkoder** | CLK / DT / SW | **GPIO 32 / 33 / 27** | Zasilanie 3.3V |
+| **Przycisk TUNE** | Styk roboczy | **GPIO 13** | Zwierany do GND |
+| **Wyjście PTT** | Sterowanie PTT | **GPIO 14** | Stan wysoki 3.3V podczas strojenia |
+| **Diody LED** | Zielona / Czerwona | **GPIO 19 / 21** | Przez rezystory 220–330 Ω do GND |
+| **Pomiar 13.8V** | Wejście ADC | **GPIO 34** | Z dzielnika 47 kΩ / 10 kΩ (+ 100 nF do GND) |
+| **Czujnik DS18B20** | Linia DQ (Data) | **GPIO 22** | Rezystor podciągający 4.7 kΩ do 3V3 |
 
 ---
 
-## Wymagane biblioteki (Arduino IDE)
+## 💻 Kompilacja i wgranie kodu (Arduino IDE)
 
-Przed kompilacją szkicu zainstaluj w Menedżerze Bibliotek Arduino IDE:
-* **Adafruit GFX Library**
-* **Adafruit ST7789 Library**
-* **OneWire**
-* **DallasTemperature**
-
-*(Pozostałe biblioteki: `SPI`, `Preferences`, `WiFi`, `WebServer`, `ESPmDNS` są wbudowane w pakiet rdzenia ESP32).*
-
----
-
-## Obsługa urządzenia i aplikacji PWA
-
-### 1. Procedura strojenia
-1. Ustaw w transceiverze emisję ciągłą (**CW**, **FM** lub **AM**) oraz zredukuj moc wyjściową do ok. **5–10 W**.
-2. Naciśnij fizyczny przycisk **TUNE** na obudowie sterownika (lub przycisk **STROJENIE** w aplikacji na telefonie).
-3. Sterownik automatycznie załączy linię **PTT** nadajnika, wyśle ramkę rozkazu `0xF2` wraz z aktualną częstotliwością w kodzie BCD do tunera FC-20, a po odebraniu potwierdzenia (`0xA1` lub `0xA2`) rozłączy nadawanie i zasygnalizuje wynik diodą LED oraz komunikatem na ekranie.
-
-### 2. Konfiguracja sieci Wi-Fi (z poziomu obudowy)
-* Przytrzymaj przycisk w osi enkodera przez **1,5 sekundy**, aby uruchomić skanowanie sieci Wi-Fi 2.4 GHz.
-* Wybierz swoją sieć z listy (lub pozycję `[TRYB AP: SP2GTO]`), a następnie wpisz hasło pokrętłem enkodera. Zatwierdź długim przytrzymaniem enkodera lub wyborem przycisku `[OK]`.
-* W trybie domowym panel dostępny jest pod adresem IP widocznym na dolnym pasku ekranu lub pod nazwą **`http://fc20-sp2gto.local`**.
-* W trybie terenowym (Access Point) połącz telefon z siecią **`SP2GTO-FC20`** (hasło: `sp2gto123`) i otwórz **`http://192.168.4.1`**.
-
-### 3. Instalacja na ekranie głównym telefonu (PWA)
-* Otwórz adres sterownika w przeglądarce **Chrome** (Android) lub **Safari** (iOS) i wybierz z menu przeglądarki opcję **„Dodaj do ekranu głównego”**. Aplikacja zainstaluje się z ikoną **SP2GTO FC-20** i będzie uruchamiać się na pełnym ekranie.
+1. Zainstaluj obsługę płytek **ESP32 by Espressif Systems** w Menedżerze Płytek Arduino IDE.
+2. Zainstaluj wymagane biblioteki z Menedżera Bibliotek:
+   * `Adafruit GFX Library`
+   * `Adafruit ST7789 Library`
+   * `OneWire`
+   * `DallasTemperature`
+3. Otwórz plik `Firmware/yaesu_fc20_esp32_controller.ino`.
+4. Opcjonalnie wpisz domyślne dane swojej sieci Wi-Fi (można je też skonfigurować później bezpośrednio enkoderem bez podłączania komputera).
+5. Wybierz płytkę **ESP32 Dev Module** i wgraj szkic.
 
 ---
 
-## Uwagi bezpieczeństwa
-* Wszystkie przewody biegnące między sterownikiem, radiem a tunerem FC-20 warto wyposażyć w rdzenie ferrytowe (dławiki przeciwzakłóceniowe), aby wyeliminować wpływ silnego pola w.cz. (RF) na pracę mikrokontrolera i wyświetlacza SPI.
+## 📱 Obsługa sterownika i aplikacji PWA
+
+* **Strojenie (TUNE):** Krótkie naciśnięcie przycisku `TUNE` załącza PTT w radiu i wysyła ramkę `0xF2` wraz z aktualną częstotliwością w kodzie BCD do FC-20. Po otrzymaniu potwierdzenia (`0xA1`) przekaźnik PTT jest natychmiast rozłączany i zapala się zielona dioda LED.
+* **Zmiana kroku enkodera:** Krótkie wciśnięcie osi enkodera (`SW`) zmienia krok przestrajania w pętli: `10 kHz` → `100 kHz` → `1 MHz`.
+* **Konfigurator Wi-Fi z poziomu enkodera:** Przytrzymaj przycisk enkodera (`SW`) przez **ponad 1,5 sekundy**, aby wejść do skanera sieci Wi-Fi 2.4 GHz, wybrać router z listy i wprowadzić hasło pokrętłem.
+* **Aplikacja mobilna (PWA):**
+  * W sieci domowej wpisz w przeglądarce telefonu adres IP widoczny na dolnym pasku ekranu TFT lub `http://fc20-sp2gto.local`.
+  * W trybie terenowym (gdy brak domowego routera) połącz się z siecią **`SP2GTO-FC20`** (hasło: `sp2gto123`) i otwórz adres **`http://192.168.4.1`**.
+  * Wybierz w przeglądarce opcję **„Dodaj do ekranu głównego”**, aby zainstalować panel jako samodzielną aplikację na pulpicie telefonu.
 
 ---
+
+## ⚠️ Uwagi eksploatacyjne
+
+* Podczas strojenia tuner **Yaesu FC-20** wymaga podania ciągłej fali nośnej RF (np. w emisji **CW**, **FM** lub **AM**) o mocy zalecanej przez producenta (**ok. 5–15 W**).
+* Linia `DATA OUT` tunera FC-20 pracuje w logice **5V TTL** — podłączenie jej bez dzielnika napięcia do pinu `GPIO 25` może trwale uszkodzić mikrokontroler ESP32.
+
+---
+
 **73! de SP2GTO**
